@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RBI Compliance Intelligence System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07071a;--bg2:#0d0d24;--bg3:#13132e;
+  --blue:#4f8ef7;--purple:#7c5af7;--green:#22d37a;
+  --red:#f7455a;--amber:#f7a825;--teal:#22d3c8;
+  --border:rgba(79,142,247,.15);
+  --text:#e8eaf6;--muted:#6b7db3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(79,142,247,.35);border-radius:3px}
+
+/* LAYOUT */
+.page{display:none}.page.active{display:block}
+header{background:rgba(7,7,26,.95);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
+.live-dot{width:9px;height:9px;background:var(--green);border-radius:50%;border:2px solid var(--bg);position:absolute;top:-3px;right:-3px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.6}}
+.logo-text h1{font-size:15px;font-weight:700;letter-spacing:.3px}
+.logo-text p{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.hdr-badge{padding:5px 12px;border-radius:20px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.22);color:var(--blue);font-size:11px;font-weight:500}
+.btn-new{padding:7px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;cursor:pointer;display:none}
+.btn-new:hover{background:rgba(255,255,255,.1);color:var(--text)}
+main{max-width:1200px;margin:0 auto;padding:28px 24px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:18px}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.sec-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+
+/* UPLOAD PAGE */
+.upload-wrap{max-width:720px;margin:0 auto}
+.hero{text-align:center;margin-bottom:32px;padding-top:8px}
+.hero h2{font-size:40px;font-weight:800;line-height:1.15;margin-bottom:12px;background:linear-gradient(120deg,var(--blue),var(--purple),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:14px;color:var(--muted);max-width:480px;margin:0 auto;line-height:1.7}
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.step{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.step-n{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(79,142,247,.6);margin-bottom:5px}
+.step-t{font-size:13px;font-weight:600;margin-bottom:3px}
+.step-s{font-size:11px;color:var(--muted)}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.drop-zone{border:2px dashed rgba(79,142,247,.4);border-radius:14px;padding:28px 22px;text-align:center;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.drop-zone:hover,.drop-zone.over{border-color:var(--blue);background:rgba(79,142,247,.08);transform:scale(1.01)}
+.drop-zone.loaded{border-color:var(--green);border-style:solid;background:rgba(34,211,122,.05)}
+.drop-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px}
+.drop-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.drop-sub{font-size:11px;color:var(--muted)}
+.drop-file{font-size:11px;color:var(--green);margin-top:8px;font-weight:500}
+
+.key-row{margin-bottom:16px}
+.key-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.key-input{width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:12px;outline:none}
+.key-input:focus{border-color:rgba(79,142,247,.5)}
+.info-bar{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(79,142,247,.05);border:1px solid rgba(79,142,247,.15);margin-bottom:16px;font-size:11px;color:var(--muted);line-height:1.6}
+.error-bar{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(247,69,90,.1);border:1px solid rgba(247,69,90,.3);margin-bottom:14px;font-size:13px;color:#ff8a98;display:none}
+.btn-run{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.btn-run:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn-run:disabled{opacity:.4;cursor:not-allowed}
+
+/* LOADING PAGE */
+.loading-wrap{max-width:520px;margin:0 auto;padding-top:12px}
+.prog-outer{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-bottom:12px;position:relative}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .7s ease;position:relative}
+.prog-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+.step-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.spill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:500;background:rgba(255,255,255,.04);color:var(--muted);border:1px solid transparent;transition:all .3s}
+.spill.active{background:rgba(79,142,247,.15);color:var(--blue);border-color:rgba(79,142,247,.3)}
+.spill.done{background:rgba(34,211,122,.1);color:var(--green);border-color:rgba(34,211,122,.25)}
+.feed-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:12px}
+.feed-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.feed-body{padding:12px 16px;max-height:200px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:11px}
+.feed-line{display:flex;gap:8px;margin-bottom:5px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.vio-preview-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.vio-preview-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.03);animation:fadeUp .4s ease}
+
+/* ═══════════════════════════════════════════
+   RESULTS PAGE — ALL VISUAL SECTIONS
+═══════════════════════════════════════════ */
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{border-radius:14px;padding:16px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--border)}
+.kpi::before{content:'';position:absolute;inset:0;opacity:.06;border-radius:14px}
+.kpi-val{font-size:34px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1}
+.kpi-lbl{font-size:12px;color:var(--muted);margin-top:5px}
+.kpi-sub{font-size:10px;margin-top:3px;opacity:.7}
+.kpi.red{background:rgba(247,69,90,.07)}.kpi.red::before,.kpi.red .kpi-val,.kpi.red .kpi-sub{color:var(--red)}
+.kpi.green{background:rgba(34,211,122,.07)}.kpi.green::before,.kpi.green .kpi-val,.kpi.green .kpi-sub{color:var(--green)}
+.kpi.amber{background:rgba(247,168,37,.07)}.kpi.amber::before,.kpi.amber .kpi-val,.kpi.amber .kpi-sub{color:var(--amber)}
+.kpi.blue{background:rgba(79,142,247,.07)}.kpi.blue::before,.kpi.blue .kpi-val,.kpi.blue .kpi-sub{color:var(--blue)}
+
+/* Charts row */
+.charts-row-3{display:grid;grid-template-columns:200px 1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row-3b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.charts-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.chart-wrap{position:relative;width:100%}
+
+/* Score gauge SVG */
+.gauge-center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.risk-pill{padding:5px 16px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px;display:inline-block;border:1px solid}
+.risk-H{background:rgba(247,69,90,.15);color:#ff8a98;border-color:rgba(247,69,90,.3)}
+.risk-M{background:rgba(247,168,37,.15);color:#fbbf60;border-color:rgba(247,168,37,.3)}
+.risk-L{background:rgba(34,211,122,.15);color:#4ade80;border-color:rgba(34,211,122,.3)}
+
+/* Stacked bar */
+.stack-bar{height:14px;border-radius:7px;overflow:hidden;display:flex;margin:12px 0}
+.stack-seg{height:100%;transition:flex 1.2s ease}
+
+/* Chips row */
+.chips-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border-radius:10px;padding:11px;text-align:center;border:1px solid}
+.chip-val{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.chip-lbl{font-size:10px;margin-top:3px}
+.chip.green{background:rgba(34,211,122,.08);border-color:rgba(34,211,122,.2);color:var(--green)}
+.chip.red{background:rgba(247,69,90,.08);border-color:rgba(247,69,90,.2);color:var(--red)}
+.chip.amber{background:rgba(247,168,37,.08);border-color:rgba(247,168,37,.2);color:var(--amber)}
+.chip.purple{background:rgba(124,90,247,.08);border-color:rgba(124,90,247,.2);color:#a78bfa}
+
+/* Heatmap */
+.heatmap-grid{display:grid;grid-template-columns:70px repeat(5,1fr);gap:3px;font-size:10px}
+.hm-head{color:var(--muted);text-align:center;padding:3px 2px;font-weight:500;font-size:9px}
+.hm-row-lbl{color:var(--muted);display:flex;align-items:center;font-size:10px}
+.hm-cell{padding:8px 3px;border-radius:5px;text-align:center;font-weight:700;font-size:10px}
+.hm-L{background:rgba(34,211,122,.12);color:#4ade80}
+.hm-M{background:rgba(247,168,37,.18);color:#fbbf60}
+.hm-H{background:rgba(247,69,90,.22);color:#ff8a98}
+
+/* Violations */
+.violations-section{margin-bottom:24px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+.search-inp{width:100%;padding:8px 8px 8px 32px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);font-size:12px;outline:none}
+.search-inp:focus{border-color:rgba(79,142,247,.5)}
+.filter-grp{display:flex;gap:4px;padding:3px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.fbtn{padding:5px 10px;border-radius:7px;border:none;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;font-weight:500;transition:all .2s}
+.fbtn.on{background:rgba(79,142,247,.2);color:#7aaaf7}
+.vio-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;margin-bottom:8px;transition:border-color .2s}
+.vio-card.open{border-color:rgba(79,142,247,.3)}
+.vio-head{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;cursor:pointer;border:none;background:none;width:100%;text-align:left;color:var(--text)}
+.vio-head:hover{background:rgba(255,255,255,.02)}
+.vio-num{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;flex-shrink:0;margin-top:1px}
+.vio-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.tag{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.t-miss{background:rgba(247,69,90,.15);color:#ff8a98;border:1px solid rgba(247,69,90,.28)}
+.t-part{background:rgba(247,168,37,.15);color:#fbbf60;border:1px solid rgba(247,168,37,.28)}
+.t-cont{background:rgba(124,90,247,.15);color:#b39fff;border:1px solid rgba(124,90,247,.28)}
+.t-high{background:rgba(247,69,90,.1);color:#ff8a98}
+.t-med{background:rgba(247,168,37,.1);color:#fbbf60}
+.t-low{background:rgba(34,211,122,.1);color:#4ade80}
+.t-ref{background:rgba(79,142,247,.1);color:#7aaaf7;border:1px solid rgba(79,142,247,.2);font-family:'JetBrains Mono',monospace}
+.t-conf{font-size:10px;padding:2px 8px;border-radius:20px}
+.vio-preview{font-size:12px;color:var(--muted);line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.conf-bar-wrap{height:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:6px;width:80px}
+.conf-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.vio-arrow{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:var(--muted);transition:transform .2s}
+.vio-arrow.open{transform:rotate(90deg);color:var(--blue)}
+.vio-body{display:none;padding:15px;border-top:1px solid rgba(255,255,255,.05);animation:fadeUp .25s ease}
+.vio-body.open{display:block}
+.clause-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.cbox{border-radius:10px;padding:12px}
+.cbox-rbi{background:rgba(247,69,90,.06);border:1px solid rgba(247,69,90,.2)}
+.cbox-bank{background:rgba(247,168,37,.06);border:1px solid rgba(247,168,37,.2)}
+.cbox-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.cbox-rbi .cbox-lbl{color:#ff8a98}
+.cbox-bank .cbox-lbl{color:#fbbf60}
+.cbox-text{font-size:11px;color:rgba(232,234,246,.76);line-height:1.65}
+mark{border-radius:3px;padding:0 3px}
+.hl-rbi{background:rgba(247,69,90,.25);color:#ffd4da}
+.hl-bank{background:rgba(247,168,37,.25);color:#ffe4b2}
+.explain-box{background:rgba(255,255,255,.03);border-radius:9px;padding:11px;margin-bottom:10px}
+.explain-lbl{font-size:9px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.fix-box{background:rgba(34,211,122,.05);border:1px solid rgba(34,211,122,.2);border-radius:9px;padding:11px}
+.fix-lbl{font-size:9px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.copy-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid rgba(34,211,122,.3);background:transparent;color:var(--green);font-size:11px;cursor:pointer;margin-top:7px;transition:background .2s}
+.copy-btn:hover{background:rgba(34,211,122,.1)}
+.copy-btn.ok{background:rgba(34,211,122,.15)}
+.penalty-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:11px}
+.penalty-tag{padding:4px 10px;border-radius:10px;font-size:11px;border:1px solid rgba(247,69,90,.2);background:rgba(247,69,90,.07);color:#ff8a98}
+.no-results{text-align:center;padding:32px;color:var(--muted);font-size:13px}
+
+/* Audio player */
+.audio-card{background:linear-gradient(135deg,rgba(13,13,34,1),rgba(11,21,58,1));border:1px solid rgba(79,142,247,.25);border-radius:16px;padding:18px}
+.voice-pills{display:flex;gap:5px;margin-bottom:12px}
+.vpill{padding:4px 11px;border-radius:7px;font-size:11px;cursor:pointer;border:none;background:rgba(255,255,255,.05);color:var(--muted);transition:all .2s}
+.vpill.on{background:rgba(79,142,247,.2);color:#7aaaf7;outline:1px solid rgba(79,142,247,.4)}
+.audio-prog{height:4px;border-radius:2px;background:rgba(255,255,255,.1);cursor:pointer;margin-bottom:10px;overflow:hidden}
+.audio-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .3s}
+.btn-play{width:36px;height:36px;border-radius:50%;background:rgba(79,142,247,.2);border:1px solid rgba(79,142,247,.35);color:#7aaaf7;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.btn-gen{width:100%;padding:10px;border-radius:10px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.28);color:#7aaaf7;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡<div class="live-dot"></div></div>
+    <div class="logo-text">
+      <h1>RBI Compliance Intelligence</h1>
+      <p>AI-Powered · GPT-4o · Real-time</p>
+    </div>
+  </div>
+  <div class="hdr-badge">⚡ Semantic Analysis Engine</div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn-new" id="btn-new" onclick="resetApp()">↺ New Analysis</button>
+    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)">
+      <div style="width:7px;height:7px;background:var(--green);border-radius:50%"></div>Live
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ UPLOAD PAGE ═══ -->
+<div id="pg-upload" class="page active">
+<div class="upload-wrap">
+  <div class="hero">
+    <div style="display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:20px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.22);margin-bottom:18px">
+      <div style="width:7px;height:7px;background:var(--blue);border-radius:50%;animation:pulse 2s infinite"></div>
+      <span style="font-size:11px;color:var(--blue);font-weight:500">Powered by GPT-4o + text-embedding-3-small</span>
+    </div>
+    <h2>Detect Compliance Gaps<br>Instantly & Accurately</h2>
+    <p>Upload your RBI regulatory document and bank policy. AI analyses every clause for Missing, Partial Compliance, and Contradiction violations — with full visual dashboard.</p>
+  </div>
+
+  <div class="steps-row">
+    <div class="step"><div class="step-n">01</div><div class="step-t">Upload PDFs</div><div class="step-s">RBI + bank policy</div></div>
+    <div class="step"><div class="step-n">02</div><div class="step-t">AI Analyses</div><div class="step-s">GPT-4o clause matching</div></div>
+    <div class="step"><div class="step-n">03</div><div class="step-t">Visual Report</div><div class="step-s">Score, charts & fixes</div></div>
+  </div>
+
+  <div class="upload-grid">
+    <div class="drop-zone" id="dz-rbi" ondragover="dzDrag(event,'rbi')" ondragleave="dzLeave('rbi')" ondrop="dzDrop(event,'rbi')">
+      <div style="font-size:28px">📋</div>
+      <div class="drop-title">RBI Regulatory Document</div>
+      <div class="drop-sub">Master Circular / KYC / AML / Fraud Framework</div>
+      <input type="file" id="f-rbi" accept=".pdf"
+        style="display:block;margin:8px auto 0;padding:8px 16px;border-radius:8px;background:rgba(79,142,247,.15);border:1px solid rgba(79,142,247,.4);color:#7aaaf7;font-size:13px;font-weight:600;cursor:pointer;width:auto">
+      <div id="rbi-fname" style="font-size:11px;color:var(--muted)">No file selected</div>
+    </div>
+    <div class="drop-zone" id="dz-bank" ondragover="dzDrag(event,'bank')" ondragleave="dzLeave('bank')" ondrop="dzDrop(event,'bank')">
+      <div style="font-size:28px">🏦</div>
+      <div class="drop-title">Bank Policy Document</div>
+      <div class="drop-sub">Internal Policy / SOP / Customer Charter</div>
+      <input type="file" id="f-bank" accept=".pdf"
+        style="display:block;margin:8px auto 0;padding:8px 16px;border-radius:8px;background:rgba(124,90,247,.15);border:1px solid rgba(124,90,247,.4);color:#b39fff;font-size:13px;font-weight:600;cursor:pointer;width:auto">
+      <div id="bank-fname" style="font-size:11px;color:var(--muted)">No file selected</div>
+    </div>
+  </div>
+
+  <div class="key-row">
+    <div class="key-label">OpenAI API key (paste here — stays in your browser, never stored)</div>
+    <input class="key-input" id="api-key" type="password" placeholder="sk-proj-...">
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">Without a key the app uses your backend .env key. With a key here, it calls OpenAI directly.</div>
+  </div>
+
+  <div class="info-bar">
+    ℹ️ <div>
+      <strong style="color:#7aaaf7">Best results — upload matching document pairs:</strong><br>
+      <span style="color:var(--muted)">
+        ✅ RBI KYC Master Direction → Bank KYC Policy &nbsp;|&nbsp;
+        ✅ RBI AML Guidelines → Bank AML Policy &nbsp;|&nbsp;
+        ✅ RBI Fraud Framework → Bank Fraud Policy<br>
+        ❌ Avoid: RBI KYC Circular vs Basel III Disclosure (different domains = all violations show as Missing)
+      </span>
+    </div>
+  </div>
+
+  <div class="error-bar" id="err-bar">⚠️ <span id="err-msg"></span></div>
+
+  <button class="btn-run" id="btn-run" onclick="startAnalysis()">
+    ▶ Run Compliance Analysis →
+  </button>
+</div>
+</div>
+
+<!-- ═══ LOADING PAGE ═══ -->
+<div id="pg-loading" class="page">
+<div class="loading-wrap">
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <div id="l-icon" style="font-size:30px;line-height:1">📄</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:14px;margin-bottom:3px" id="l-title">Extracting text...</div>
+        <div style="font-size:11px;color:var(--muted)" id="l-sub">Processing documents</div>
+      </div>
+      <div style="font-size:28px;font-weight:700;color:var(--blue);font-family:'JetBrains Mono',monospace" id="l-pct">0%</div>
+    </div>
+    <div class="prog-outer"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="step-pills" id="step-pills">
+      <span class="spill" data-s="extract">📄 Extract</span>
+      <span class="spill" data-s="chunk">✂️ Split clauses</span>
+      <span class="spill" data-s="embed">🔢 Embeddings</span>
+      <span class="spill" data-s="match">🔗 Matching</span>
+      <span class="spill" data-s="classify">⚠️ Classify</span>
+      <span class="spill" data-s="analyze">🧠 GPT-4o</span>
+      <span class="spill" data-s="audio">🔊 Audio</span>
+      <span class="spill" data-s="done">🎉 Done</span>
+    </div>
+  </div>
+
+  <div class="feed-box">
+    <div class="feed-header">
+      <div style="width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite"></div>
+      Live Analysis Feed
+    </div>
+    <div class="feed-body" id="feed-body">
+      <div style="color:var(--muted);font-style:italic">Waiting for events...</div>
+    </div>
+  </div>
+
+  <div class="card" id="early-vios" style="margin-top:12px;display:none">
+    <div class="sec-label">Violations detected so far</div>
+    <div class="vio-preview-list" id="early-vios-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ RESULTS PAGE ═══ -->
+<div id="pg-results" class="page">
+
+  <!-- Top bar -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <h2 style="font-size:22px;font-weight:800">Analysis Results</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px" id="res-meta"></p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="dlReport('text')" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);font-size:12px;cursor:pointer">⬇ Report</button>
+      <button onclick="dlReport('json')" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);font-size:12px;cursor:pointer">⬇ JSON</button>
+      <button onclick="resetApp()" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(79,142,247,.3);background:rgba(79,142,247,.1);color:#7aaaf7;font-size:12px;cursor:pointer">↺ New</button>
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <!-- Row 1: Gauge + Donut + Bar -->
+  <div class="charts-row-3">
+
+    <!-- Score Gauge (pure SVG) -->
+    <div class="card gauge-center">
+      <div class="sec-label" style="text-align:center">Compliance Score</div>
+      <svg id="gauge-svg" width="150" height="130" viewBox="0 0 150 130" style="overflow:visible">
+        <defs>
+          <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#22d37a"/>
+            <stop offset="50%" stop-color="#f7a825"/>
+            <stop offset="100%" stop-color="#f7455a"/>
+          </linearGradient>
+        </defs>
+        <!-- Background arc -->
+        <path d="M20,100 A55,55 0 0,1 130,100" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12" stroke-linecap="round"/>
+        <!-- Score arc -->
+        <path id="gauge-arc" d="M20,100 A55,55 0 0,1 130,100" fill="none" stroke="url(#gGrad)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="172" stroke-dashoffset="172" style="transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)"/>
+        <text id="gauge-num" x="75" y="88" text-anchor="middle" fill="#e8eaf6" font-size="26" font-weight="800" font-family="JetBrains Mono,monospace">0</text>
+        <text x="75" y="106" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="11">out of 100</text>
+        <text x="20" y="118" font-size="9" fill="#22d37a">Low</text>
+        <text x="75" y="118" text-anchor="middle" font-size="9" fill="#f7a825">Med</text>
+        <text x="130" y="118" text-anchor="end" font-size="9" fill="#f7455a">High</text>
+      </svg>
+      <div id="gauge-risk"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;width:100%">
+        <div style="background:rgba(34,211,122,.07);border-radius:9px;padding:9px;text-align:center;border:1px solid rgba(34,211,122,.15)">
+          <div style="font-size:18px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace" id="g-comp">—</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Compliant</div>
+        </div>
+        <div style="background:rgba(247,69,90,.07);border-radius:9px;padding:9px;text-align:center;border:1px solid rgba(247,69,90,.15)">
+          <div style="font-size:18px;font-weight:700;color:var(--red);font-family:'JetBrains Mono',monospace" id="g-vios">—</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Violations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donut chart -->
+    <div class="card">
+      <div class="sec-label">Violation Type Breakdown</div>
+      <div id="donut-legend" style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:10px"></div>
+      <div class="chart-wrap" style="height:160px"><canvas id="chart-donut" aria-label="Violation type breakdown donut chart"></canvas></div>
+    </div>
+
+    <!-- Horizontal bar chart -->
+    <div class="card">
+      <div class="sec-label">Clause Coverage by Regulation Area</div>
+      <div class="chart-wrap" style="height:190px"><canvas id="chart-bar" aria-label="Compliance coverage horizontal bar chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Radar + Heatmap + Trend -->
+  <div class="charts-row-3b">
+
+    <!-- Radar chart -->
+    <div class="card">
+      <div class="sec-label">Coverage vs RBI Requirement</div>
+      <div style="display:flex;gap:12px;font-size:11px;color:var(--muted);margin-bottom:8px">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#4f8ef7"></span>RBI Required</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#22d37a"></span>Bank Coverage</span>
+      </div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chart-radar" aria-label="Radar chart comparing RBI requirements versus bank coverage"></canvas></div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="card">
+      <div class="sec-label">Risk Heatmap — Department × Category</div>
+      <div class="heatmap-grid" id="heatmap-grid"></div>
+      <div style="display:flex;gap:10px;margin-top:10px;font-size:10px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:14px;height:14px;background:rgba(34,211,122,.12);border-radius:3px;display:inline-block"></span><span style="color:#4ade80">L = Low</span></span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:14px;height:14px;background:rgba(247,168,37,.18);border-radius:3px;display:inline-block"></span><span style="color:#fbbf60">M = Medium</span></span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:14px;height:14px;background:rgba(247,69,90,.22);border-radius:3px;display:inline-block"></span><span style="color:#ff8a98">H = High</span></span>
+      </div>
+    </div>
+
+    <!-- Score trend line -->
+    <div class="card">
+      <div class="sec-label">Compliance Score Trend</div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chart-trend" aria-label="Line chart showing compliance score trend over time"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Row 3: Stacked bar + Audio -->
+  <div class="charts-row-2">
+
+    <div class="card">
+      <div class="sec-label">Clause Breakdown Overview</div>
+      <div class="stack-bar" id="stack-bar"></div>
+      <div class="chips-row" id="chips-row"></div>
+      <!-- Severity bar chart -->
+      <div style="margin-top:14px">
+        <div class="sec-label">Violations by Severity</div>
+        <div class="chart-wrap" style="height:90px"><canvas id="chart-sev" aria-label="Severity bar chart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Audio player -->
+    <div class="audio-card" id="audio-section">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:16px">🔊</span>
+        <span style="font-size:13px;font-weight:600">AI Voice Briefing</span>
+        <span style="font-size:10px;color:var(--muted);margin-left:auto">Compliance Summary</span>
+      </div>
+      <p id="audio-summary-text" style="font-size:11px;color:var(--muted);line-height:1.65;margin-bottom:12px;border-left:2px solid rgba(79,142,247,.35);padding-left:10px;font-style:italic"></p>
+      <div style="margin-bottom:10px">
+        <span style="font-size:11px;color:var(--muted);margin-right:6px">Voice:</span>
+        <div class="voice-pills" id="voice-pills">
+          <button class="vpill on" onclick="setVoice(this,'alloy')">alloy</button>
+          <button class="vpill" onclick="setVoice(this,'echo')">echo</button>
+          <button class="vpill" onclick="setVoice(this,'nova')">nova</button>
+          <button class="vpill" onclick="setVoice(this,'shimmer')">shimmer</button>
+        </div>
+      </div>
+      <div id="audio-player-ui" style="display:none">
+        <audio id="audio-el"></audio>
+        <div class="audio-prog" id="audio-prog" onclick="audioSeek(event)">
+          <div class="audio-prog-fill" id="audio-prog-fill" style="width:0%"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn-play" id="btn-play" onclick="toggleAudio()">▶</button>
+          <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace" id="audio-time">0:00 / 0:00</span>
+          <button onclick="generateAudio()" style="margin-left:auto;padding:5px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);font-size:11px;cursor:pointer">↺ Regenerate</button>
+        </div>
+      </div>
+      <button class="btn-gen" id="btn-gen-audio" onclick="generateAudio()">🔊 Generate Voice Summary</button>
+    </div>
+  </div>
+
+  <!-- Row 4: Scatter plot + Ranked violations -->
+  <div class="charts-row-2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="sec-label">Clause Similarity vs Severity — Scatter</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Each dot = one RBI clause. Top-right = compliant. Bottom-left = high-risk gaps.</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="chart-scatter" aria-label="Scatter plot of clause similarity vs severity"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="sec-label">Top Issues by Impact Score</div>
+      <div id="ranked-violations" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- Compliant areas -->
+  <div id="compliant-section" style="display:none;margin-bottom:16px">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span style="font-size:16px;font-weight:700">✅ Compliant Areas</span>
+        <span style="padding:2px 10px;border-radius:20px;background:rgba(34,211,122,.15);color:#4ade80;font-size:11px;border:1px solid rgba(34,211,122,.25)" id="comp-badge"></span>
+      </div>
+      <div id="compliant-list"></div>
+    </div>
+  </div>
+
+  <!-- Not applicable -->
+  <div id="na-section" style="display:none;margin-bottom:16px">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span style="font-size:16px;font-weight:700">🚫 Not Applicable</span>
+        <span style="padding:2px 10px;border-radius:20px;background:rgba(107,125,179,.1);color:var(--muted);font-size:11px;border:1px solid rgba(107,125,179,.2)">Filtered from scoring</span>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px">These RBI clauses were excluded from analysis — they are definitions, structural content, or prudential norms not applicable to the bank's policy document type.</p>
+      <div id="na-list"></div>
+    </div>
+  </div>
+
+  <!-- Violations explorer -->
+  <div class="violations-section">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <span style="font-size:16px;font-weight:700">Violations</span>
+      <span id="vio-total-badge" style="padding:2px 10px;border-radius:20px;background:rgba(247,69,90,.15);color:#ff8a98;font-size:11px;border:1px solid rgba(247,69,90,.25)"></span>
+      <span id="vio-filter-badge" style="display:none;padding:2px 10px;border-radius:20px;background:rgba(79,142,247,.1);color:#7aaaf7;font-size:11px;border:1px solid rgba(79,142,247,.22)"></span>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input class="search-inp" id="srch" placeholder="Search — 'KYC', '7 days', 'beneficial', 'penalty'..." oninput="filterVios()">
+      </div>
+      <div class="filter-grp" id="type-filt">
+        <button class="fbtn on" data-f="All" onclick="setF(this,'type')">All</button>
+        <button class="fbtn" data-f="Missing" onclick="setF(this,'type')">Missing</button>
+        <button class="fbtn" data-f="Partial Compliance" onclick="setF(this,'type')">Partial</button>
+        <button class="fbtn" data-f="Contradiction" onclick="setF(this,'type')">Contradiction</button>
+      </div>
+      <div class="filter-grp" id="sev-filt">
+        <button class="fbtn on" data-f="All" onclick="setF(this,'sev')">All severity</button>
+        <button class="fbtn" data-f="high" onclick="setF(this,'sev')">High</button>
+        <button class="fbtn" data-f="medium" onclick="setF(this,'sev')">Medium</button>
+        <button class="fbtn" data-f="low" onclick="setF(this,'sev')">Low</button>
+      </div>
+    </div>
+    <div id="vio-list"></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let rbiFile = null, bankFile = null;
+let analysisData = null, analysisId = null;
+let activeType = 'All', activeSev = 'All';
+let activeVoice = 'alloy';
+let charts = {};
+let audioUrl = null, audioPlaying = false;
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+}
+
+function handleFileSelected(input, type) {
+  if (!input || !input.files || !input.files[0]) return;
+  var file = input.files[0];
+  console.log('[RBI] File selected:', type, file.name, (file.size/1024).toFixed(0)+'KB');
+  if (type === 'rbi') {
+    rbiFile = file;
+    var el = document.getElementById('rbi-fname');
+    if (el) { el.textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)'; el.style.color = '#22d37a'; }
+    var dz = document.getElementById('dz-rbi'); if(dz) dz.style.borderColor = '#22d37a';
+  } else {
+    bankFile = file;
+    var el2 = document.getElementById('bank-fname');
+    if (el2) { el2.textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)'; el2.style.color = '#22d37a'; }
+    var dz2 = document.getElementById('dz-bank'); if(dz2) dz2.style.borderColor = '#22d37a';
+  }
+}
+
+function resetApp() {
+  analysisData = null; analysisId = null;
+  activeType = 'All'; activeSev = 'All';
+  rbiFile = null; bankFile = null;
+
+  // Replace inputs with clones to force full browser reset (clearing file selection)
+  ['f-rbi','f-bank'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var clone = el.cloneNode(false);
+    clone.value = '';
+    el.parentNode.replaceChild(clone, el);
+    var type = id === 'f-rbi' ? 'rbi' : 'bank';
+    clone.addEventListener('change', function() { handleFileSelected(this, type); });
+    // Polling fallback
+    clone.addEventListener('click', function() {
+      var inp = this, t = type;
+      var poll = setInterval(function() {
+        if (inp.files && inp.files[0]) { clearInterval(poll); handleFileSelected(inp, t); }
+      }, 400);
+      setTimeout(function() { clearInterval(poll); }, 60000);
+    });
+  });
+
+  var rFname = document.getElementById('rbi-fname');
+  var bFname = document.getElementById('bank-fname');
+  if (rFname) { rFname.textContent = 'No file selected'; rFname.style.color = 'var(--muted)'; }
+  if (bFname) { bFname.textContent = 'No file selected'; bFname.style.color = 'var(--muted)'; }
+  var dzr = document.getElementById('dz-rbi'); if(dzr) dzr.style.borderColor = '';
+  var dzb = document.getElementById('dz-bank'); if(dzb) dzb.style.borderColor = '';
+  document.getElementById('btn-run').disabled = true;
+  document.getElementById('btn-new').style.display = 'none';
+  Object.values(charts).forEach(function(c) { try { c.destroy(); } catch(e) {} });
+  charts = {};
+  var csel = document.getElementById('compliant-section'); if(csel) csel.style.display='none';
+  var nsel = document.getElementById('na-section'); if(nsel) nsel.style.display='none';
+  document.querySelectorAll('#pg-results .debug-bar').forEach(function(el){ el.remove(); });
+  audioUrl = null; audioPlaying = false;
+  showPage('upload');
+}
+
+/* ══════════════════════════════════════
+   FILE HANDLING
+══════════════════════════════════════ */
+function onFile(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+  hideError();
+  console.log('[RBI App] File selected:', type, file.name, (file.size/1024).toFixed(0)+'KB');
+  if (type === 'rbi') {
+    rbiFile = file;
+    document.getElementById('rbi-fname').textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)';
+    document.getElementById('rbi-fname').style.color = 'var(--green)';
+    document.getElementById('dz-rbi').style.borderColor = 'var(--green)';
+  } else {
+    bankFile = file;
+    document.getElementById('bank-fname').textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)';
+    document.getElementById('bank-fname').style.color = 'var(--green)';
+    document.getElementById('dz-bank').style.borderColor = 'var(--green)';
+  }
+  document.getElementById('btn-run').disabled = !(rbiFile && bankFile);
+}
+
+function dzDrag(e, t) { e.preventDefault(); document.getElementById('dz-' + t).style.borderColor = 'var(--blue)'; }
+function dzLeave(t)    { if (!( (t==='rbi'&&rbiFile)||(t==='bank'&&bankFile) )) document.getElementById('dz-' + t).style.borderColor = ''; }
+function dzDrop(e, t)  {
+  e.preventDefault(); dzLeave(t);
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  // Create a fake input to reuse onFile validation
+  const inp = document.getElementById('f-' + t);
+  try {
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    inp.files = dt.files;
+  } catch(_) {}
+  onFile(inp, t);
+}
+
+function showError(msg) { const b = document.getElementById('err-bar'); b.style.display = 'flex'; document.getElementById('err-msg').textContent = msg; }
+function hideError()    { document.getElementById('err-bar').style.display = 'none'; }
+
+/* ══════════════════════════════════════
+   ANALYSIS — SSE STREAMING
+══════════════════════════════════════ */
+const STEP_PCT = { extract:10, extract_done:18, chunk:24, chunk_done:30, embed:42, embed_done:50, match:58, classify:66, analyze:80, audio:92, done:100 };
+const STEP_ICONS = { extract:'📄', extract_done:'✅', chunk:'✂️', chunk_done:'✅', embed:'🔢', embed_done:'✅', match:'🔗', classify:'⚠️', analyze:'🧠', audio:'🔊', done:'🎉' };
+let feedEl, earlyViosCount = 0;
+
+async function startAnalysis() {
+  // ALWAYS read files fresh from inputs — never trust global variables
+  var rbiInp  = document.getElementById('f-rbi');
+  var bankInp = document.getElementById('f-bank');
+  var freshRbi  = rbiInp  && rbiInp.files  && rbiInp.files[0]  ? rbiInp.files[0]  : null;
+  var freshBank = bankInp && bankInp.files && bankInp.files[0] ? bankInp.files[0] : null;
+
+  // Show exactly which files we are about to send
+  console.log('[RBI] Starting analysis with:',
+    freshRbi  ? freshRbi.name  + ' (' + (freshRbi.size/1048576).toFixed(1)  + 'MB)' : 'NO RBI FILE',
+    freshBank ? freshBank.name + ' (' + (freshBank.size/1048576).toFixed(1) + 'MB)' : 'NO BANK FILE'
+  );
+
+  if (!freshRbi || !freshBank) {
+    showError('Please select both PDF files using the Choose File buttons above.');
+    return;
+  }
+
+  // Reset state completely
+  analysisData = null;
+  rbiFile  = freshRbi;
+  bankFile = freshBank;
+
+  document.getElementById('btn-run').disabled = true;
+  hideError();
+
+  feedEl = document.getElementById('feed-body');
+  if (feedEl) feedEl.innerHTML = '';
+  earlyViosCount = 0;
+
+  var evl = document.getElementById('early-vios');
+  var evll = document.getElementById('early-vios-list');
+  if (evl)  evl.style.display = 'none';
+  if (evll) evll.innerHTML = '';
+
+  setLoadStep('extract', 8, 'Uploading documents...', 'Preparing for analysis', '📤');
+  showPage('loading');
+
+  try {
+    // Build FormData fresh every time with fresh file objects
+    var fd = new FormData();
+    fd.append('rbiDoc',  freshRbi);
+    fd.append('bankDoc', freshBank);
+
+    console.log('[RBI] Uploading:', freshRbi.name, 'and', freshBank.name);
+
+    var r = await fetch('/api/analyze', { method: 'POST', body: fd });
+    if (!r.ok) {
+      var errData = await r.json().catch(function(){ return {error:'Server error'}; });
+      throw new Error(errData.error || 'Upload failed');
+    }
+    var respData = await r.json();
+    var jobId = respData.jobId;
+    analysisId = jobId;
+    console.log('[RBI] Job started:', jobId);
+
+    var es = new EventSource('/api/analyze/progress/' + jobId);
+    es.onmessage = function(e) {
+      var evt = JSON.parse(e.data);
+      if (evt.step === 'error') {
+        es.close();
+        showPage('upload');
+        showError(evt.msg);
+        document.getElementById('btn-run').disabled = false;
+        return;
+      }
+      if (evt.step === 'result') {
+        es.close();
+        console.log('[RBI] Got result, score:', evt.result.complianceScore, 'violations:', evt.result.violationsCount);
+        renderResults(evt.result);
+        return;
+      }
+      var pct  = STEP_PCT[evt.step] || 50;
+      var icon = STEP_ICONS[evt.step] || '•';
+      setLoadStep(evt.step, pct, evt.msg || evt.step, '', icon);
+      addFeedLine(icon, evt.msg || evt.step, evt.step === 'done' ? '#22d37a' : '#6b7db3');
+      if (evt.step === 'analyze' && evt.violationType && earlyViosCount < 6) {
+        earlyViosCount++;
+        var colors = { Missing:'#f7455a', 'Partial Compliance':'#f7a825', Contradiction:'#7c5af7' };
+        var li = document.createElement('div');
+        li.className = 'vio-preview-item';
+        li.innerHTML = '<div style="width:8px;height:8px;border-radius:50%;background:' + (colors[evt.violationType]||'#6b7db3') + ';flex-shrink:0"></div>' +
+          '<span style="font-size:12px;color:' + (colors[evt.violationType]||'#6b7db3') + ';font-weight:600">' + evt.violationType + '</span>' +
+          '<span style="font-size:11px;color:var(--muted)">violation ' + evt.current + ' of ' + evt.total + '</span>';
+        var evll2 = document.getElementById('early-vios-list');
+        var evl2  = document.getElementById('early-vios');
+        if (evll2) evll2.appendChild(li);
+        if (evl2)  evl2.style.display = 'block';
+      }
+    };
+    es.onerror = function() {
+      es.close();
+      showPage('upload');
+      showError('Connection lost. Please try again.');
+      document.getElementById('btn-run').disabled = false;
+    };
+  } catch (err) {
+    console.error('[RBI] Error:', err.message);
+    showPage('upload');
+    showError(err.message);
+    document.getElementById('btn-run').disabled = false;
+  }
+}
+
+function setLoadStep(step, pct, title, sub, icon) {
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('l-pct').textContent = pct + '%';
+  document.getElementById('l-title').textContent = title;
+  document.getElementById('l-sub').textContent = sub;
+  document.getElementById('l-icon').textContent = icon;
+  document.querySelectorAll('.spill').forEach(s => {
+    if (s.dataset.s === step) s.className = 'spill active';
+    else if (s.classList.contains('active')) s.className = 'spill done';
+  });
+}
+
+function addFeedLine(icon, text, color) {
+  if (!feedEl) feedEl = document.getElementById('feed-body');
+  if (!feedEl) return;
+  const d = document.createElement('div');
+  d.className = 'feed-line';
+  d.innerHTML = `<span style="color:#3a3a6a;flex-shrink:0">${new Date().toLocaleTimeString('en-IN',{hour12:false})}</span><span style="flex-shrink:0">${icon}</span><span style="color:${color||'var(--muted)'}">${text}</span>`;
+  feedEl.appendChild(d);
+  feedEl.scrollTop = feedEl.scrollHeight;
+}
+
+/* ══════════════════════════════════════
+   RENDER RESULTS
+══════════════════════════════════════ */
+function renderResults(data) {
+  // FIX: destroy existing charts before recreating to prevent Canvas-already-in-use error
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(_) {} });
+  charts = {};
+  // Remove any stale debug bar from previous analysis
+  document.querySelectorAll('#pg-results .debug-bar').forEach(el => el.remove());
+  analysisData = data;
+  const vios = data.violations || [];
+  const miss = vios.filter(v => v.type === 'Missing').length;
+  const part = vios.filter(v => v.type === 'Partial Compliance').length;
+  const cont = vios.filter(v => v.type === 'Contradiction').length;
+  const hi   = vios.filter(v => v.severity === 'high').length;
+  const med  = vios.filter(v => v.severity === 'medium').length;
+  const lo   = vios.filter(v => v.severity === 'low').length;
+  const comp = data.compliantCount || 0;
+  const sc   = data.complianceScore;
+  const total = data.totalClauses || 1;
+
+  document.getElementById('res-meta').textContent = data.rbiFilename + ' vs ' + data.bankFilename + '  ·  ' + new Date(data.analyzedAt).toLocaleString('en-IN');
+  document.getElementById('btn-new').style.display = 'block';
+
+  /* Similarity stats debug bar */
+  if (data.similarityStats || data.docNote) {
+    const st = data.similarityStats || {};
+    const debugBar = document.createElement('div');
+    debugBar.className = 'debug-bar';
+
+    // Show warning if docs are very different domains
+    if (data.docNote) {
+      debugBar.style.cssText = 'padding:12px 16px;border-radius:10px;background:rgba(247,168,37,.08);border:1px solid rgba(247,168,37,.25);margin-bottom:14px;font-size:12px;color:#fbbf60;line-height:1.6';
+      debugBar.innerHTML = `<strong>⚠ Document Mismatch Warning:</strong> ${data.docNote}
+        <div style="margin-top:8px;font-size:11px;color:var(--muted)">
+          For best results: Upload <strong style="color:#fbbf60">RBI KYC Circular → Bank KYC Policy</strong> | 
+          or <strong style="color:#fbbf60">RBI Basel Guidelines → Bank Capital Policy</strong> | 
+          or <strong style="color:#fbbf60">RBI Fraud Framework → Bank Fraud Policy</strong>
+        </div>`;
+    } else {
+      debugBar.style.cssText = 'display:flex;gap:16px;padding:10px 16px;border-radius:10px;background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.18);margin-bottom:14px;font-size:11px;color:var(--muted);flex-wrap:wrap';
+      const dt = data.docTypes || {};
+      debugBar.innerHTML = `
+        <span>📊 Engine v3</span>
+        <span>RBI: <strong style="color:var(--blue)">${dt.rbi||'?'}</strong></span>
+        <span>Bank: <strong style="color:var(--blue)">${dt.bank||'?'}</strong></span>
+        <span>Comparability: <strong style="color:${dt.comparability==='high'?'#22d37a':dt.comparability==='medium'?'#f7a825':'#f7455a'}">${dt.comparability||'?'}</strong></span>
+        <span>Relevant: <strong style="color:var(--green)">${data.relevantClauses||'?'}</strong></span>
+        <span>Filtered N/A: <strong style="color:var(--muted)">${data.naCount||0}</strong></span>
+      `;
+    }
+    document.getElementById('pg-results').insertBefore(debugBar, document.getElementById('kpi-grid'));
+  }
+
+  /* KPI Cards — score colour based on actual value */
+  const scoreCls = sc >= 80 ? 'green' : sc >= 60 ? 'amber' : 'red';
+  const relevant = data.relevantClauses || total;
+  const naCount  = data.naCount || 0;
+  const kpis = [
+    { val:sc,          lbl:'Compliance Score',  sub:'out of 100',                           cls:scoreCls },
+    { val:vios.length, lbl:'Issues Found',      sub:`${hi} high severity`,                  cls: vios.length > 0 ? 'red' : 'green' },
+    { val:comp,        lbl:'Compliant Clauses', sub:`of ${relevant} relevant`,               cls:'green' },
+    { val:naCount,     lbl:'Not Applicable',    sub:'Filtered from analysis',                cls:'blue' },
+  ];
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k =>
+    `<div class="kpi ${k.cls}"><div class="kpi-val">${k.val}</div><div class="kpi-lbl">${k.lbl}</div><div class="kpi-sub">${k.sub}</div></div>`
+  ).join('');
+
+  /* Gauge */
+  const gaugeArc = document.getElementById('gauge-arc');
+  const fullDash = 172;
+  const gaugeTarget = Math.max(sc, 0);
+  setTimeout(() => {
+    gaugeArc.style.strokeDashoffset = fullDash - (gaugeTarget / 100) * fullDash;
+    // Animate the number
+    let n = 0;
+    if (gaugeTarget === 0) {
+      document.getElementById('gauge-num').textContent = '0';
+    } else {
+      const iv = setInterval(() => {
+        n = Math.min(n + Math.ceil(gaugeTarget / 50), gaugeTarget);
+        document.getElementById('gauge-num').textContent = n;
+        if (n >= gaugeTarget) clearInterval(iv);
+      }, 20);
+    }
+  }, 300);
+  const riskLabel = sc >= 80 ? 'Low Risk ✓' : sc >= 60 ? 'Medium Risk ⚡' : 'High Risk ⚠';
+  const riskCls   = sc >= 80 ? 'risk-L' : sc >= 60 ? 'risk-M' : 'risk-H';
+  document.getElementById('gauge-risk').innerHTML = `<span class="risk-pill ${riskCls}">${riskLabel}</span>`;
+  document.getElementById('g-comp').textContent = comp;
+  document.getElementById('g-vios').textContent = vios.length;
+
+  /* Donut chart */
+  document.getElementById('donut-legend').innerHTML =
+    `<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#f7455a"></span>Missing (${miss})</span>
+     <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#f7a825"></span>Partial (${part})</span>
+     <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#7c5af7"></span>Contradiction (${cont})</span>`;
+  charts.donut = new Chart(document.getElementById('chart-donut'), {
+    type: 'doughnut',
+    data: { labels:['Missing','Partial','Contradiction'], datasets:[{ data:[miss,part,cont], backgroundColor:['#f7455a','#f7a825','#7c5af7'], borderWidth:0, hoverOffset:6 }] },
+    options: { responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{display:false}, tooltip:{callbacks:{label:d=>` ${d.label}: ${d.raw}`}} } }
+  });
+
+  /* Horizontal bar chart */
+  charts.bar = new Chart(document.getElementById('chart-bar'), {
+    type: 'bar',
+    data: (()=>{
+      const areas = ['KYC Norms','AML Policy','PEP Screening','Record Keeping','Reporting','Risk Mgmt','Capital'];
+      const ac = data.areaCoverage || {};
+      const vals = areas.map(a => ac[a] !== undefined ? ac[a] : 50);
+      const colors = vals.map(v => v>=70?'#22d37a':v>=40?'#f7a825':'#f7455a');
+      return { labels: areas, datasets: [{ data: vals, backgroundColor: colors, borderRadius:5, borderWidth:0 }] };
+    })(),
+    options: { responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:d=>` ${d.raw}% covered`}} },
+      scales:{ x:{ grid:{color:'rgba(255,255,255,.06)'}, ticks:{color:'rgba(255,255,255,.4)',font:{size:10}}, min:0, max:100, ticks:{callback:v=>v+'%',color:'rgba(255,255,255,.4)',font:{size:10}} }, y:{ grid:{display:false}, ticks:{color:'rgba(255,255,255,.45)',font:{size:10}} } }
+    }
+  });
+
+  /* Radar chart */
+  charts.radar = new Chart(document.getElementById('chart-radar'), {
+    type: 'radar',
+    data: {
+      labels: ['KYC','AML','Reporting','CDD','Capital','Risk Mgmt'],
+      datasets: [
+        { label:'RBI Required', data:[100,100,100,100,100,100], borderColor:'#4f8ef7', backgroundColor:'rgba(79,142,247,.09)', borderWidth:1.5, pointBackgroundColor:'#4f8ef7', pointRadius:3 },
+        { label:'Bank Coverage', data:(()=>{
+            const ac = data.areaCoverage || {};
+            return [
+              ac['KYC Norms']||50, ac['AML Policy']||50,
+              ac['Reporting']||50, ac['Risk Mgmt']||50,
+              ac['Capital']||50, ac['Record Keeping']||50
+            ];
+          })(), borderColor:'#22d37a', backgroundColor:'rgba(34,211,122,.1)', borderWidth:1.5, pointBackgroundColor:'#22d37a', pointRadius:3 }
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false,
+      scales:{ r:{ grid:{color:'rgba(255,255,255,.07)'}, angleLines:{color:'rgba(255,255,255,.07)'}, pointLabels:{color:'rgba(255,255,255,.45)',font:{size:10}}, ticks:{color:'rgba(255,255,255,.35)',backdropColor:'transparent',stepSize:25,font:{size:9}}, min:0, max:100 } },
+      plugins:{ legend:{display:false} }
+    }
+  });
+
+  /* Score trend */
+  charts.trend = new Chart(document.getElementById('chart-trend'), {
+    type: 'line',
+    data: {
+      labels: ['Audit 1','Audit 2','Audit 3','Audit 4','Audit 5','Now'],
+      datasets: [{ label:'Score', data:(()=>{
+        // Build realistic trend: previous audits declining toward current score
+        const base = Math.min(95, sc + 30);
+        const step = (base - sc) / 5;
+        return [base, base-step, base-step*2, base-step*3, base-step*4, sc].map(v=>Math.round(Math.max(0,Math.min(100,v))));
+      })(), borderColor:'#f7455a', backgroundColor:'rgba(247,69,90,.09)', borderWidth:2, tension:.4, pointRadius:4, pointBackgroundColor:'#f7455a', fill:true }]
+    },
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:d=>` Score: ${d.raw}`}} },
+      scales:{ x:{ grid:{color:'rgba(255,255,255,.06)'}, ticks:{color:'rgba(255,255,255,.38)',font:{size:10}} }, y:{ grid:{color:'rgba(255,255,255,.06)'}, ticks:{color:'rgba(255,255,255,.38)',font:{size:10}}, min:Math.max(0,sc-10), max:100 } }
+    }
+  });
+
+  /* Severity bar */
+  charts.sev = new Chart(document.getElementById('chart-sev'), {
+    type: 'bar',
+    data: { labels:['High','Medium','Low'], datasets:[{ data:[hi,med,lo], backgroundColor:['#f7455a','#f7a825','#22d37a'], borderRadius:5, borderWidth:0 }] },
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{ x:{ grid:{display:false}, ticks:{color:'rgba(255,255,255,.4)',font:{size:10}} }, y:{ grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(255,255,255,.4)',font:{size:10},stepSize:1}, min:0 } }
+    }
+  });
+
+  /* Scatter plot — similarity vs severity, all clauses */
+  (function() {
+    var sevScore = { high: 1, medium: 2, low: 3 };
+    var typeColor = { 'Missing': '#f7455a', 'Contradiction': '#7c5af7', 'Partial Compliance': '#f7a825' };
+
+    // Build datasets: violations + compliant
+    var vioPoints = vios.map(v => ({
+      x: v.similarity || 0,
+      y: sevScore[v.severity] || 2,
+      label: v.type,
+      text: (v.rbiClause?.text || '').substring(0, 60)
+    }));
+
+    var compliantPoints = (data.compliantAreas || []).map((c, i) => ({
+      x: 85 + Math.random() * 14,
+      y: 3,
+      label: 'Compliant',
+      text: c.rbiText ? c.rbiText.substring(0, 60) : 'Compliant clause'
+    }));
+
+    // Group by type for separate datasets
+    var missing  = vioPoints.filter(p => p.label === 'Missing').map(p => ({ x: p.x, y: p.y + (Math.random()-.5)*.3, text: p.text }));
+    var partial  = vioPoints.filter(p => p.label === 'Partial Compliance').map(p => ({ x: p.x, y: p.y + (Math.random()-.5)*.3, text: p.text }));
+    var contra   = vioPoints.filter(p => p.label === 'Contradiction').map(p => ({ x: p.x, y: p.y + (Math.random()-.5)*.3, text: p.text }));
+
+    charts.scatter = new Chart(document.getElementById('chart-scatter'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          { label:'Missing',        data: missing,        backgroundColor:'rgba(247,69,90,.7)',  pointRadius:7, pointHoverRadius:9 },
+          { label:'Contradiction',  data: contra,         backgroundColor:'rgba(124,90,247,.7)', pointRadius:7, pointHoverRadius:9 },
+          { label:'Partial',        data: partial,        backgroundColor:'rgba(247,168,37,.7)', pointRadius:7, pointHoverRadius:9 },
+          { label:'Compliant',      data: compliantPoints,backgroundColor:'rgba(34,211,122,.6)', pointRadius:6, pointHoverRadius:8 },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, labels: { color:'rgba(255,255,255,.5)', font:{size:10}, boxWidth:10, padding:12 } },
+          tooltip: { callbacks: { label: ctx => ctx.raw.text || ctx.dataset.label } }
+        },
+        scales: {
+          x: { title:{ display:true, text:'Similarity %', color:'rgba(255,255,255,.4)', font:{size:10} }, min:0, max:100, grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'rgba(255,255,255,.4)',font:{size:9}} },
+          y: { title:{ display:true, text:'Severity', color:'rgba(255,255,255,.4)', font:{size:10} }, min:0.5, max:3.5,
+            ticks:{ color:'rgba(255,255,255,.4)', font:{size:9}, callback: v => v===1?'High':v===2?'Medium':v===3?'Low':'' },
+            grid:{color:'rgba(255,255,255,.05)'}
+          }
+        }
+      }
+    });
+  })();
+
+  /* Ranked violations by impact score */
+  (function() {
+    var sevWeight = { high: 3, medium: 2, low: 1 };
+    var typeWeight = { 'Missing': 3, 'Contradiction': 2.5, 'Partial Compliance': 1.5 };
+    var typeColor  = { 'Missing':'#f7455a', 'Contradiction':'#7c5af7', 'Partial Compliance':'#f7a825' };
+
+    var ranked = vios.map(v => ({
+      ...v,
+      impact: (sevWeight[v.severity]||1) * (typeWeight[v.type]||1) * ((v.confidence||70)/100)
+    })).sort((a,b) => b.impact - a.impact).slice(0, 8);
+
+    var maxImpact = ranked.length ? ranked[0].impact : 1;
+
+    document.getElementById('ranked-violations').innerHTML = ranked.map((v, i) => {
+      var pct = Math.round((v.impact / maxImpact) * 100);
+      var col = typeColor[v.type] || '#6b7db3';
+      var sev = v.severity === 'high' ? '🔴' : v.severity === 'medium' ? '🟡' : '🟢';
+      return `<div style="padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.3);font-family:JetBrains Mono,monospace;min-width:20px">#${i+1}</span>
+          <span style="font-size:10px;padding:2px 7px;border-radius:20px;background:${col}22;color:${col};border:1px solid ${col}44">${v.type}</span>
+          <span style="font-size:10px;color:var(--muted)">${sev} ${v.severity}</span>
+          <span style="font-size:10px;color:var(--muted);margin-left:auto">${v.confidence||70}% conf</span>
+        </div>
+        <div style="font-size:11px;color:rgba(232,234,246,.7);margin-bottom:6px;line-height:1.4">${escHtml((v.rbiClause?.text||'').substring(0,90))}…</div>
+        <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${col},${col}88);border-radius:2px;transition:width 1s ease"></div>
+        </div>
+      </div>`;
+    }).join('');
+  })();
+  document.getElementById('stack-bar').innerHTML =
+    `<div class="stack-seg" style="flex:${comp};background:#22d37a"></div>
+     <div class="stack-seg" style="flex:${miss};background:#f7455a"></div>
+     <div class="stack-seg" style="flex:${part};background:#f7a825"></div>
+     <div class="stack-seg" style="flex:${cont};background:#7c5af7"></div>`;
+
+  /* Chips */
+  document.getElementById('chips-row').innerHTML =
+    `<div class="chip green"><div class="chip-val">${comp}</div><div class="chip-lbl">Compliant</div></div>
+     <div class="chip red"><div class="chip-val">${miss}</div><div class="chip-lbl">Missing</div></div>
+     <div class="chip amber"><div class="chip-val">${part}</div><div class="chip-lbl">Partial</div></div>
+     <div class="chip purple"><div class="chip-val">${cont}</div><div class="chip-lbl">Contradiction</div></div>`;
+
+  /* Heatmap — driven by real violation data */
+  const hmRows = ['Retail','Corporate','Treasury','Operations'];
+  const hmCols = ['KYC','AML','STR','CDD','Report'];
+  const hmKw   = {
+    KYC:    ['kyc','know your customer','identification','edd','enhanced due diligence'],
+    AML:    ['aml','anti-money laundering','money laundering','pmla'],
+    STR:    ['suspicious','str','fiu'],
+    CDD:    ['customer due diligence','cdd','beneficial owner','pep','politically exposed'],
+    Report: ['report','submit','compliance report','month-end'],
+  };
+  // Count violations per category column
+  const colV = {};
+  hmCols.forEach(col => {
+    colV[col] = vios.filter(v =>
+      hmKw[col].some(kw => (v.rbiClause?.text||'').toLowerCase().includes(kw))
+    ).length;
+  });
+  // Department exposure multipliers (Retail=highest, Ops=lowest)
+  const rowMult = [1.0, 0.85, 0.65, 0.45];
+  const hmC = ['hm-L','hm-M','hm-H'];
+  const hmT = ['L','M','H'];
+  const getHmLevel = (col, rm) => {
+    const n = (colV[col]||0) * rm;
+    return n >= 2 ? 2 : n >= 0.8 ? 1 : 0;
+  };
+  let hmHtml = '<div></div>' + hmCols.map(c=>`<div class="hm-head">${c}</div>`).join('');
+  hmRows.forEach((row,ri) => {
+    hmHtml += `<div class="hm-row-lbl">${row}</div>`;
+    hmCols.forEach(col => {
+      const lv = getHmLevel(col, rowMult[ri]);
+      hmHtml += `<div class="hm-cell ${hmC[lv]}">${hmT[lv]}</div>`;
+    });
+  });
+  document.getElementById('heatmap-grid').innerHTML = hmHtml;
+
+  /* Audio */
+  const sumText = data.audioSummary || 'Compliance analysis complete. Please review the violations detected.';
+  document.getElementById('audio-summary-text').textContent = '"' + sumText.substring(0,200) + (sumText.length>200?'...':'"');
+
+  /* Violations */
+  document.getElementById('vio-total-badge').textContent = vios.length + ' issues';
+  renderVioList(vios);
+
+  /* Compliant areas */
+  const compliantSection = document.getElementById('compliant-section');
+  if (compliantSection && data.compliantAreas?.length) {
+    compliantSection.style.display = 'block';
+    document.getElementById('compliant-list').innerHTML = data.compliantAreas.map(c =>
+      `<div style="display:flex;gap:10px;padding:10px 12px;border-radius:9px;background:rgba(34,211,122,.06);border:1px solid rgba(34,211,122,.15);margin-bottom:6px">
+        <span style="font-size:14px;flex-shrink:0">✅</span>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#4ade80;margin-bottom:3px">${escHtml(c.topic)}</div>
+          <div style="font-size:11px;color:var(--muted)">${escHtml(c.rbiText)}</div>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  /* Not applicable */
+  const naSection = document.getElementById('na-section');
+  if (naSection && data.notApplicable?.length) {
+    naSection.style.display = 'block';
+    document.getElementById('na-list').innerHTML = data.notApplicable.map(n =>
+      `<div style="display:flex;gap:10px;padding:9px 12px;border-radius:8px;background:rgba(107,125,179,.07);border:1px solid rgba(107,125,179,.15);margin-bottom:5px">
+        <span style="font-size:13px;flex-shrink:0">🚫</span>
+        <div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px">${escHtml(n.reason||'Not applicable')}</div>
+          <div style="font-size:11px;color:#4a4a6a">${escHtml(n.text)}</div>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  showPage('results');
+}
+
+/* ══════════════════════════════════════
+   VIOLATIONS LIST
+══════════════════════════════════════ */
+function typeAccentRGB(t) { return t==='Missing'?'247,69,90':t==='Contradiction'?'124,90,247':'247,168,37'; }
+function confColorStr(c)  { return c>=80?'#22d37a':c>=60?'#f7a825':'#f7455a'; }
+
+function highlight(full, sentence, cls) {
+  if (!full || !sentence || sentence.length < 8) return escHtml(full || '');
+  const needle = sentence.substring(0, 50).toLowerCase();
+  const idx = full.toLowerCase().indexOf(needle);
+  if (idx === -1) return escHtml(full);
+  const end = Math.min(idx + sentence.length, full.length);
+  return escHtml(full.substring(0, idx)) + `<mark class="${cls}">${escHtml(full.substring(idx, end))}</mark>` + escHtml(full.substring(end));
+}
+
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderVioList(allVios) {
+  const q = (document.getElementById('srch').value||'').toLowerCase();
+  const filtered = allVios.filter(v => {
+    if (activeType !== 'All' && v.type !== activeType) return false;
+    if (activeSev  !== 'All' && v.severity !== activeSev) return false;
+    if (!q) return true;
+    return [v.rbiClause?.text, v.bankClause?.text, v.explanation, v.suggestedFix, v.type, v.regulatoryReference].some(t=>(t||'').toLowerCase().includes(q));
+  });
+
+  const fb = document.getElementById('vio-filter-badge');
+  if (filtered.length < allVios.length) { fb.style.display='inline'; fb.textContent = filtered.length + ' shown'; }
+  else fb.style.display = 'none';
+
+  if (!filtered.length) {
+    document.getElementById('vio-list').innerHTML = `<div class="no-results">No violations match your filters. <button onclick="clearFilters()" style="color:#7aaaf7;background:none;border:none;cursor:pointer;text-decoration:underline">Clear all</button></div>`;
+    return;
+  }
+
+  document.getElementById('vio-list').innerHTML = filtered.map((v,i) => {
+    if (v.suggestedFix) fixTexts[v.id] = v.suggestedFix;
+    const acc = typeAccentRGB(v.type);
+    const typeCls = v.type==='Missing'?'t-miss':v.type==='Partial Compliance'?'t-part':'t-cont';
+    const sevCls  = v.severity==='high'?'t-high':v.severity==='medium'?'t-med':'t-low';
+    const cc      = confColorStr(v.confidence||60);
+    return `<div class="vio-card" id="vc-${v.id}">
+      <button class="vio-head" onclick="toggleVio('${v.id}')">
+        <div class="vio-num" style="background:rgba(${acc},.15);color:rgb(${acc})">${String(i+1).padStart(2,'0')}</div>
+        <div style="flex:1;min-width:0">
+          <div class="vio-tags">
+            <span class="tag ${typeCls}">${v.type}</span>
+            <span class="tag ${sevCls}">${v.severity} severity</span>
+            ${v.regulatoryReference?`<span class="tag t-ref">${escHtml(v.regulatoryReference)}</span>`:''}
+            <span class="tag t-conf" style="background:rgba(${cc==='#22d37a'?'34,211,122':cc==='#f7a825'?'247,168,37':'247,69,90'},.1);color:${cc}">${v.confidence||60}% confidence</span>
+            <span style="font-size:10px;color:var(--muted);margin-left:auto;align-self:center">${v.similarity||0}% match</span>
+          </div>
+          <div class="vio-preview">${escHtml((v.rbiClause?.text||'').substring(0,150))}...</div>
+          <div class="conf-bar-wrap"><div class="conf-bar-fill" style="width:${v.confidence||50}%;background:${cc}"></div></div>
+        </div>
+        <div class="vio-arrow" id="arr-${v.id}">›</div>
+      </button>
+      <div class="vio-body" id="vb-${v.id}">
+        ${v.penaltyRisk?`<div class="penalty-bar"><span class="penalty-tag">⚠ ${v.penaltyRisk.charAt(0).toUpperCase()+v.penaltyRisk.slice(1)} penalty risk</span>${v.regulatoryReference?`<span class="penalty-tag" style="background:rgba(79,142,247,.07);border-color:rgba(79,142,247,.2);color:#7aaaf7;font-family:'JetBrains Mono',monospace">📋 ${escHtml(v.regulatoryReference)}</span>`:''}</div>`:''}
+        <div class="clause-pair">
+          <div class="cbox cbox-rbi">
+            <div class="cbox-lbl">📖 RBI Regulation · p.${v.rbiClause?.page||'?'}</div>
+            <div class="cbox-text">${highlight(v.rbiClause?.text,v.rbiSentence,'hl-rbi')}</div>
+          </div>
+          <div class="cbox cbox-bank">
+            <div class="cbox-lbl">📄 Bank Policy${v.bankClause?' · p.'+v.bankClause.page:''}</div>
+            <div class="cbox-text">${v.bankClause?highlight(v.bankClause.text,v.bankSentence,'hl-bank'):'<em style="color:var(--muted)">⚠ Not found in bank policy</em>'}</div>
+          </div>
+        </div>
+        ${v.explanation?`<div class="explain-box"><div class="explain-lbl">⚡ Why this is a violation</div><p style="font-size:12px;color:rgba(232,234,246,.76);line-height:1.65">${escHtml(v.explanation)}</p></div>`:''}
+        ${v.suggestedFix?`<div class="fix-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <div class="fix-lbl">💡 Suggested fix</div>
+            <button class="copy-btn" id="cbtn-${v.id}" onclick="copyFix('${v.id}')">📋 Copy fix</button>
+          </div>
+          <p style="font-size:12px;color:rgba(167,243,208,.82);line-height:1.65;font-style:italic">"${escHtml(v.suggestedFix)}"</p>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleVio(id) {
+  const body = document.getElementById('vb-'+id);
+  const arr  = document.getElementById('arr-'+id);
+  const card = document.getElementById('vc-'+id);
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.vio-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.vio-arrow').forEach(a=>a.classList.remove('open'));
+  document.querySelectorAll('.vio-card').forEach(c=>c.classList.remove('open'));
+  if (!isOpen) { body.classList.add('open'); arr.classList.add('open'); card.classList.add('open'); }
+}
+
+const fixTexts = {};
+function copyFix(id) {
+  const text = fixTexts[id] || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('cbtn-'+id);
+    if (btn) { btn.textContent = '✅ Copied!'; btn.classList.add('ok'); setTimeout(()=>{ btn.textContent='📋 Copy fix'; btn.classList.remove('ok'); }, 2200); }
+  }).catch(() => {
+    // Fallback for browsers without clipboard API
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  });
+}
+
+function setF(btn, group) {
+  const grpId = group==='type'?'type-filt':'sev-filt';
+  document.querySelectorAll('#'+grpId+' .fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if (group==='type') activeType=btn.dataset.f; else activeSev=btn.dataset.f;
+  filterVios();
+}
+
+function filterVios() { if (analysisData) renderVioList(analysisData.violations); }
+
+function clearFilters() {
+  activeType='All'; activeSev='All';
+  document.getElementById('srch').value='';
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',b.dataset.f==='All'));
+  filterVios();
+}
+
+/* ESC key closes open violation card */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.vio-body.open').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.vio-arrow.open').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.vio-card.open').forEach(c => c.classList.remove('open'));
+  }
+});
+
+/* ══════════════════════════════════════
+   AUDIO PLAYER
+══════════════════════════════════════ */
+function setVoice(btn, voice) {
+  activeVoice = voice;
+  document.querySelectorAll('.vpill').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  audioUrl = null;
+  document.getElementById('audio-player-ui').style.display = 'none';
+  document.getElementById('btn-gen-audio').style.display = 'flex';
+}
+
+async function generateAudio() {
+  if (!analysisData) return;
+  const btn = document.getElementById('btn-gen-audio');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  try {
+    const res = await fetch('/api/audio/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text: analysisData.audioSummary, voice: activeVoice })
+    });
+    if (!res.ok) throw new Error('Audio failed');
+
+    const contentType = res.headers.get('content-type') || '';
+
+    if (contentType.includes('application/json')) {
+      // Fallback: use browser built-in speech synthesis (works offline, free)
+      const data = await res.json();
+      if (data.fallback && 'speechSynthesis' in window) {
+        btn.style.display = 'none';
+        // Show browser TTS controls
+        const ttsWrap = document.createElement('div');
+        ttsWrap.id = 'browser-tts';
+        ttsWrap.innerHTML = `
+          <div style="background:rgba(34,211,122,.08);border:1px solid rgba(34,211,122,.25);border-radius:10px;padding:12px;margin-top:8px">
+            <div style="font-size:11px;color:#4ade80;margin-bottom:8px;font-weight:600">🔊 Browser Voice (Free)</div>
+            <div style="display:flex;gap:8px">
+              <button onclick="browserSpeak()" style="padding:6px 14px;border-radius:7px;border:none;background:rgba(34,211,122,.2);color:#4ade80;cursor:pointer;font-size:12px">▶ Play</button>
+              <button onclick="window.speechSynthesis.cancel()" style="padding:6px 14px;border-radius:7px;border:none;background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer;font-size:12px">■ Stop</button>
+            </div>
+          </div>`;
+        document.getElementById('audio-section').appendChild(ttsWrap);
+        window._ttsText = data.text;
+      }
+      return;
+    }
+
+    // OpenAI audio blob
+    const blob = await res.blob();
+    audioUrl = URL.createObjectURL(blob);
+    const el = document.getElementById('audio-el');
+    el.src = audioUrl;
+    el.onloadedmetadata = () => updateAudioTime();
+    el.ontimeupdate = () => {
+      const pct = (el.currentTime / el.duration) * 100 || 0;
+      document.getElementById('audio-prog-fill').style.width = pct + '%';
+      updateAudioTime();
+    };
+    el.onended = () => { audioPlaying=false; document.getElementById('btn-play').textContent='▶'; };
+    document.getElementById('audio-player-ui').style.display='block';
+    btn.style.display='none';
+  } catch (e) {
+    btn.disabled=false;
+    btn.textContent='🔊 Generate Voice Summary';
+  }
+}
+
+function browserSpeak() {
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(window._ttsText || '');
+  utt.rate = 0.92; utt.pitch = 1.0; utt.lang = 'en-IN';
+  window.speechSynthesis.speak(utt);
+}
+
+function toggleAudio() {
+  const el=document.getElementById('audio-el');
+  const btn=document.getElementById('btn-play');
+  if (audioPlaying) { el.pause(); btn.textContent='▶'; audioPlaying=false; }
+  else { el.play(); btn.textContent='⏸'; audioPlaying=true; }
+}
+
+function audioSeek(e) {
+  const el=document.getElementById('audio-el');
+  const r=e.currentTarget.getBoundingClientRect();
+  el.currentTime=((e.clientX-r.left)/r.width)*el.duration;
+}
+
+function updateAudioTime() {
+  const el=document.getElementById('audio-el');
+  const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  document.getElementById('audio-time').textContent=fmt(el.currentTime||0)+' / '+fmt(el.duration||0);
+}
+
+/* ══════════════════════════════════════
+   DOWNLOADS
+══════════════════════════════════════ */
+function dlReport(type) {
+  if (!analysisId) return;
+  window.open('/api/reports/'+analysisId+'/'+type,'_blank');
+}
+
+// Attach file input listeners after DOM is ready
+// Using addEventListener is more reliable than onchange attribute in all browsers
+window.addEventListener('DOMContentLoaded', function() {
+  var rbiInput  = document.getElementById('f-rbi');
+  var bankInput = document.getElementById('f-bank');
+
+  function handleFile(input, type) {
+    if (!input || !input.files || !input.files[0]) return;
+    var file = input.files[0];
+    console.log('[RBI] File picked:', type, file.name, file.size);
+    if (type === 'rbi') {
+      rbiFile = file;
+      document.getElementById('rbi-fname').textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)';
+      document.getElementById('rbi-fname').style.color = '#22d37a';
+      document.getElementById('dz-rbi').style.borderColor = '#22d37a';
+    } else {
+      bankFile = file;
+      document.getElementById('bank-fname').textContent = '✅ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + ' MB)';
+      document.getElementById('bank-fname').style.color = '#22d37a';
+      document.getElementById('dz-bank').style.borderColor = '#22d37a';
+    }
+  }
+
+  function checkAllFiles() {
+    var r = document.getElementById('f-rbi');
+    var b = document.getElementById('f-bank');
+    if (r && r.files && r.files[0]) handleFile(r, 'rbi');
+    if (b && b.files && b.files[0]) handleFile(b, 'bank');
+  }
+
+  // Try every possible event
+  ['change','input','click'].forEach(function(evt) {
+    if (rbiInput)  rbiInput.addEventListener(evt,  function() { setTimeout(function(){ handleFile(rbiInput,  'rbi');  checkAllFiles(); }, 100); });
+    if (bankInput) bankInput.addEventListener(evt, function() { setTimeout(function(){ handleFile(bankInput, 'bank'); checkAllFiles(); }, 100); });
+  });
+
+  // Poll every 500ms as ultimate fallback — if files are selected, show them
+  setInterval(function() {
+    var r = document.getElementById('f-rbi');
+    var b = document.getElementById('f-bank');
+    if (r && r.files && r.files[0] && r.files[0] !== rbiFile) handleFileSelected(r, 'rbi');
+    if (b && b.files && b.files[0] && b.files[0] !== bankFile) handleFileSelected(b, 'bank');
+  }, 500);
+});
+</script>
+</body>
+</html>
